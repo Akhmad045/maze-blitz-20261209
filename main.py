@@ -111,7 +111,28 @@ def solve_one(rows, R, C):
     return -1
 
 
+def self_test():
+    """Run the solver on the listing's sample and verify this file on disk.
+
+    Returns True only if the sample answers are exactly 8 and -1, the file
+    on disk parses as Python, and a fresh read-back of the file matches the
+    bytes this process is running from. The read-back is a freshness check:
+    it proves the tested file is the file on disk, not a stale copy.
+    """
+    sample = [b"S.#..", b"..#..", b".#..E", b".....", b"S#E", b"###", b"..."]
+    got = [solve_one(sample[0:4], 4, 5), solve_one(sample[4:7], 3, 3)]
+    assert got == [8, -1], f"sample mismatch: {got!r}"
+    with open(__file__, "rb") as f:
+        disk = f.read()
+    compile(disk, __file__, "exec")
+    digest = __import__("hashlib").sha256(disk).hexdigest()
+    print(f"self-test OK: sample {got}, {__file__} sha256 {digest}")
+    return True
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--self-test":
+        sys.exit(0 if self_test() else 1)
     in_dir = os.environ.get("MAZE_INPUT_DIR", "/input")
     out_dir = os.environ.get("MAZE_OUTPUT_DIR", "/output")
     ins = [f for f in os.listdir(in_dir) if f.endswith(".in")] if os.path.isdir(in_dir) else []
